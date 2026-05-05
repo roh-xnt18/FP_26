@@ -1,0 +1,4 @@
+2026-05-04 09:09:41 | INFO     | Starting training on cuda
+2026-05-04 09:09:42 | INFO     | Train batches: 27 | Val batches: 9
+2026-05-04 09:11:24 | INFO     | Epoch 000 | train_loss=1.0147 | val_miou=0.0543 | val_dice=0.0993 | val_pixel_acc=0.0778 | iou_class_0=0.0176 | dice_class_0=0.0345 | iou_class_1=0.0534 | dice_class_1=0.1014 | iou_class_2=0.1490 | dice_class_2=0.2593 | iou_class_3=0.0614 | dice_class_3=0.1157 | iou_class_4=0.0442 | dice_class_4=0.0847 | iou_class_5=0.0000 | dice_class_5=0.0000 | val_loss=1.0399 | time_s=101.8000
+2026-05-04 09:11:24 | INFO     | Training complete.

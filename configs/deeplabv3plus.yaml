@@ -1,0 +1,30 @@
+# DeepLabV3+ Config (overrides base_config.yaml)
+defaults:
+  - base_config
+
+project:
+  experiment_id: "deeplabv3plus_effb4"
+
+model:
+  name: "deeplabv3plus"
+  encoder: "efficientnet-b4"
+  encoder_weights: "imagenet"
+  decoder_channels: 256
+  aspp_dilations: [6, 12, 18]
+  num_classes: 6
+  pretrained: true
+  in_channels: 3
+  dropout: 0.1
+
+training:
+  epochs: 100
+  batch_size: 4
+  learning_rate: 1.0e-4
+  weight_decay: 1.0e-4
+  mixed_precision: true
+  gradient_accumulation_steps: 4
+
+scheduler:
+  name: "poly"
+  power: 0.9
+  warmup_epochs: 3

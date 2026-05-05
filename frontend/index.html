@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SatSeg AI — Satellite Segmentation</title>
+  <meta name="description" content="Interactive web interface for production-grade satellite image semantic segmentation using SegFormer, DeepLabV3+, and UNet++." />
+  <link rel="stylesheet" href="style.css" />
+  <!-- Lucide icons -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+</head>
+<body>
+
+<!-- Progress bar -->
+<div id="progress-bar"></div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<!-- ── Header ──────────────────────────────────────────────── -->
+<header>
+  <a class="logo" href="#">
+    <div class="logo-icon">🛸</div>
+    <span class="logo-text">Sat<span>Seg</span> AI</span>
+  </a>
+  <div class="header-right">
+    <div id="status-pill" class="status-pill unloaded">
+      <span class="status-dot"></span>Connecting…
+    </div>
+    <button class="btn-icon" id="open-ckpt-btn" title="Load checkpoint">⚙️</button>
+  </div>
+</header>
+
+<!-- ── Main Layout ──────────────────────────────────────────── -->
+<main>
+
+  <!-- ── LEFT SIDEBAR ───────────────────────────────────────── -->
+  <div style="display:flex; flex-direction:column; gap:16px;">
+
+    <!-- Upload Card -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-icon">🖼️</span>
+        <h3>Upload Image</h3>
+      </div>
+      <div class="card-body">
+        <div id="upload-zone">
+          <span class="upload-icon">📡</span>
+          <h4>Drop satellite image here</h4>
+          <p>or click to browse files</p>
+          <div class="formats">.JPG &nbsp;·&nbsp; .PNG &nbsp;·&nbsp; .TIF</div>
+        </div>
+        <input type="file" id="file-input" accept=".jpg,.jpeg,.png,.tif,.tiff" />
+
+        <!-- Preview -->
+        <div id="preview-wrap">
+          <img id="preview-img" alt="Preview" />
+          <div id="preview-info"></div>
+          <button class="preview-remove" id="preview-remove" title="Remove">✕</button>
+        </div>
+
+        <button class="btn btn-primary" id="predict-btn" disabled>
+          <div class="spinner" id="btn-spinner"></div>
+          <span id="btn-label">Run Segmentation</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Inference Config Card -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-icon">⚙️</span>
+        <h3>Inference Config</h3>
+      </div>
+      <div class="card-body" style="padding-top:8px;">
+
+        <div class="config-row">
+          <div class="config-label">
+            Test-Time Augmentation
+            <span>8× flips &amp; rotations</span>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" id="tta-toggle" />
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+
+        <div class="config-row">
+          <div class="config-label">
+            Sliding Window
+            <span>For large images (&gt;768 px)</span>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" id="sw-toggle" />
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+
+        <div class="config-row">
+          <div class="config-label">Patch Size</div>
+          <div class="range-wrap">
+            <input type="range" id="patch-slider" min="256" max="1024" step="128" value="512" />
+            <span class="range-val" id="patch-val">512</span>
+          </div>
+        </div>
+
+        <div class="config-row">
+          <div class="config-label">Overlap</div>
+          <div class="range-wrap">
+            <input type="range" id="overlap-slider" min="0.1" max="0.9" step="0.1" value="0.5" />
+            <span class="range-val" id="overlap-val">0.5</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Class Legend (static reference) -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-icon">🎨</span>
+        <h3>Class Palette</h3>
+      </div>
+      <div class="card-body" style="display:flex; flex-direction:column; gap:10px; padding-top:12px;">
+
+        <!-- 0: Land — Teal -->
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div style="width:18px;height:18px;border-radius:4px;background:#50E3C2;flex-shrink:0;border:1px solid rgba(255,255,255,0.15);"></div>
+          <div>
+            <div style="font-size:0.82rem;font-weight:600;color:var(--text-1)">Land</div>
+            <div style="font-size:0.7rem;font-family:'JetBrains Mono',monospace;color:var(--text-3)">#50E3C2 · class 0</div>
+          </div>
+        </div>
+
+        <!-- 1: Water — Orange -->
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div style="width:18px;height:18px;border-radius:4px;background:#F5A623;flex-shrink:0;border:1px solid rgba(255,255,255,0.15);"></div>
+          <div>
+            <div style="font-size:0.82rem;font-weight:600;color:var(--text-1)">Water</div>
+            <div style="font-size:0.7rem;font-family:'JetBrains Mono',monospace;color:var(--text-3)">#F5A623 · class 1</div>
+          </div>
+        </div>
+
+        <!-- 2: Building — Dark Green -->
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div style="width:18px;height:18px;border-radius:4px;background:#417505;flex-shrink:0;border:1px solid rgba(255,255,255,0.15);"></div>
+          <div>
+            <div style="font-size:0.82rem;font-weight:600;color:var(--text-1)">Building</div>
+            <div style="font-size:0.7rem;font-family:'JetBrains Mono',monospace;color:var(--text-3)">#417505 · class 2</div>
+          </div>
+        </div>
+
+        <!-- 3: Vegetation — Pink/Magenta -->
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div style="width:18px;height:18px;border-radius:4px;background:#DE597F;flex-shrink:0;border:1px solid rgba(255,255,255,0.15);"></div>
+          <div>
+            <div style="font-size:0.82rem;font-weight:600;color:var(--text-1)">Vegetation</div>
+            <div style="font-size:0.7rem;font-family:'JetBrains Mono',monospace;color:var(--text-3)">#DE597F · class 3</div>
+          </div>
+        </div>
+
+        <!-- 4: Paved Road — Red -->
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div style="width:18px;height:18px;border-radius:4px;background:#D0021B;flex-shrink:0;border:1px solid rgba(255,255,255,0.15);"></div>
+          <div>
+            <div style="font-size:0.82rem;font-weight:600;color:var(--text-1)">Paved Road</div>
+            <div style="font-size:0.7rem;font-family:'JetBrains Mono',monospace;color:var(--text-3)">#D0021B · class 4</div>
+          </div>
+        </div>
+
+        <!-- 5: Unlabeled — Gray -->
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div style="width:18px;height:18px;border-radius:4px;background:#9B9B9B;flex-shrink:0;border:1px solid rgba(255,255,255,0.15);"></div>
+          <div>
+            <div style="font-size:0.82rem;font-weight:600;color:var(--text-1)">Unlabeled</div>
+            <div style="font-size:0.7rem;font-family:'JetBrains Mono',monospace;color:var(--text-3)">#9B9B9B · class 5</div>
+          </div>
+        </div>
+
+        <!-- Source label -->
+        <div style="margin-top:6px; padding-top:8px; border-top:1px solid var(--border); font-size:0.68rem; color:var(--text-3);">
+          Source: <code style="font-size:0.68rem;">classes.json</code> · verified
+        </div>
+
+      </div>
+    </div>
+
+
+  </div><!-- end sidebar -->
+
+  <!-- ── RIGHT PANEL — Results ─────────────────────────────── -->
+  <div id="results-panel">
+
+    <!-- Placeholder (shown before any result) -->
+    <div id="results-placeholder" class="results-placeholder card" style="flex:1; min-height:520px;">
+      <div class="ph-icon">🌍</div>
+      <p>Upload a satellite image and click <strong>Run Segmentation</strong></p>
+      <p style="font-size:0.75rem; margin-top:-8px;">Results will appear here</p>
+    </div>
+
+    <!-- Results content (hidden until first prediction) -->
+    <div id="results-content" style="display:none; display:flex; flex-direction:column; gap:16px;">
+
+      <!-- Stats row -->
+      <div class="stats-bar">
+        <div class="stat-chip">
+          <span class="val" id="stat-time">—</span>
+          <span class="lbl">Inference time</span>
+        </div>
+        <div class="stat-chip">
+          <span class="val" id="stat-size">—</span>
+          <span class="lbl">Image size</span>
+        </div>
+        <div class="stat-chip">
+          <span class="val" id="stat-tta">—</span>
+          <span class="lbl">TTA</span>
+        </div>
+        <div class="stat-chip">
+          <span class="val" id="stat-sw">—</span>
+          <span class="lbl">Sliding window</span>
+        </div>
+        <div class="stat-chip" style="flex:1; min-width:140px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis;">
+          <span class="val" id="stat-file" style="font-size:0.7rem; overflow:hidden; text-overflow:ellipsis;">—</span>
+          <span class="lbl">Filename</span>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="card">
+        <div class="card-body" style="padding:10px 12px 0;">
+          <div class="tabs">
+            <button class="tab-btn active" data-tab="tab-grid">📸 Segmentation</button>
+            <button class="tab-btn" data-tab="tab-heatmap">🌡️ Confidence</button>
+            <button class="tab-btn" data-tab="tab-legend">📊 Class Stats</button>
+          </div>
+
+          <!-- Tab: Segmentation Grid -->
+          <div class="tab-panel active" id="tab-grid" style="padding: 14px 0 4px;">
+            <div class="result-img-wrap">
+              <img id="grid-img" alt="Segmentation result" />
+            </div>
+            <p style="font-size:0.72rem; color:var(--text-3); margin-top:8px; margin-bottom:6px; text-align:center;">
+              Original &nbsp;·&nbsp; Ground Truth &nbsp;·&nbsp; Prediction
+            </p>
+          </div>
+
+          <!-- Tab: Confidence Heatmap -->
+          <div class="tab-panel" id="tab-heatmap" style="padding: 14px 0 4px;">
+            <div class="result-img-wrap">
+              <img id="heatmap-img" alt="Confidence heatmap" />
+            </div>
+            <p style="font-size:0.72rem; color:var(--text-3); margin-top:8px; margin-bottom:6px; text-align:center;">
+              Per-class softmax confidence (viridis scale: dark=low, bright=high)
+            </p>
+          </div>
+
+          <!-- Tab: Class Stats -->
+          <div class="tab-panel" id="tab-legend" style="padding: 14px 0 4px;">
+            <div class="class-grid" id="class-grid"></div>
+          </div>
+
+        </div>
+      </div>
+
+    </div><!-- end results-content -->
+
+  </div><!-- end results-panel -->
+
+</main>
+
+<!-- ── Checkpoint Modal ─────────────────────────────────────── -->
+<div class="modal-overlay" id="ckpt-modal">
+  <div class="modal">
+    <h3>🔧 Load Model Checkpoint</h3>
+    <p>Point to a <code>.pth</code> file on the server filesystem. The model will be loaded in-place without restarting.</p>
+
+    <label style="font-size:0.8rem; color:var(--text-2); display:block; margin-bottom:6px;">
+      Checkpoint path (.pth)
+    </label>
+    <div class="input-group" style="margin-bottom:14px;">
+      <input class="text-input" id="ckpt-input" type="text"
+             placeholder="outputs/checkpoints/best_model.pth" />
+    </div>
+
+    <label style="font-size:0.8rem; color:var(--text-2); display:block; margin-bottom:6px;">
+      Config YAML
+    </label>
+    <div class="input-group">
+      <input class="text-input" id="cfg-input" type="text"
+             placeholder="configs/segformer_b2.yaml" />
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-outline btn-sm" id="close-ckpt">Cancel</button>
+      <button class="btn btn-primary btn-sm" id="load-ckpt-btn">Load</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script>
+  // Init Lucide icons
+  if (window.lucide) lucide.createIcons();
+</script>
+</body>
+</html>

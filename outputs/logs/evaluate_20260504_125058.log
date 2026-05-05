@@ -1,0 +1,4 @@
+2026-05-04 12:51:03 | INFO     | Loaded checkpoint: outputs/checkpoints/best_model.pth
+2026-05-04 12:51:03 | INFO     | Evaluating on test split (9 batches)...
+2026-05-04 12:51:20 | INFO     | === Evaluation Results ===
+2026-05-04 12:51:21 | INFO     | Results saved to: outputs\eval_results

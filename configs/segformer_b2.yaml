@@ -1,0 +1,29 @@
+# SegFormer-B2 Config (overrides base_config.yaml)
+defaults:
+  - base_config
+
+project:
+  experiment_id: "segformer_b2"
+
+model:
+  name: "segformer"
+  encoder: "nvidia/mit-b2"
+  decoder_hidden_size: 256
+  num_classes: 6
+  pretrained: true
+  in_channels: 3
+  dropout: 0.1
+
+training:
+  epochs: 100
+  batch_size: 4
+  learning_rate: 6.0e-5
+  weight_decay: 1.0e-4
+  mixed_precision: true
+  gradient_accumulation_steps: 4
+
+scheduler:
+  name: "cosine_warm_restarts"
+  T_0: 20
+  T_mult: 2
+  warmup_epochs: 5

@@ -1,0 +1,7 @@
+2026-05-04 09:14:46 | INFO     | Experiment: segformer_b2
+2026-05-04 09:14:46 | INFO     | Config: configs/segformer_b2.yaml
+2026-05-04 09:14:46 | INFO     | Setting up data...
+2026-05-04 09:14:47 | INFO     | Train: 54 | Val: 9 | Test: 9
+2026-05-04 09:14:47 | INFO     | Class weights: [0.08276401460170746, 0.10407006740570068, 0.2720470428466797, 0.33777356147766113, 0.4213087856769562, 4.782036304473877]
+2026-05-04 09:14:47 | INFO     | Building model: segformer
+2026-05-04 09:14:49 | INFO     | Trainable parameters: 27,351,238

@@ -1,0 +1,32 @@
+# U-Net++ Config (overrides base_config.yaml)
+defaults:
+  - base_config
+
+project:
+  experiment_id: "unetpp_resnet34"
+
+model:
+  name: "unet_pp"
+  encoder: "resnet34"
+  encoder_weights: "imagenet"
+  decoder_channels: [256, 128, 64, 32, 16]
+  num_classes: 6
+  pretrained: true
+  in_channels: 3
+  use_attention: true
+  dropout: 0.1
+
+training:
+  epochs: 100
+  batch_size: 8
+  learning_rate: 1.0e-4
+  weight_decay: 1.0e-4
+  mixed_precision: true
+  gradient_accumulation_steps: 2
+
+scheduler:
+  name: "one_cycle"
+  max_lr: 1.0e-3
+  pct_start: 0.3
+  div_factor: 25.0
+  final_div_factor: 1000.0

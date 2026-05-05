@@ -1,0 +1,102 @@
+# ─────────────────────────────────────────────
+# Base Configuration — Satellite Segmentation
+# ─────────────────────────────────────────────
+
+project:
+  name: "satellite_segmentation"
+  output_dir: "outputs"
+  seed: 42
+  experiment_id: "exp_001"
+
+data:
+  dataset_path: "Semantic-segmentation-dataset-1/Semantic segmentation dataset"
+  color_map_path: "configs/color_map.json"
+  num_classes: 6
+  class_names: ["Land", "Water", "Building", "Vegetation", "Paved Road", "Unlabeled"]
+  ignore_index: 255
+  image_size: 512
+  patch_size: 512
+  overlap: 64
+  train_tiles: [1, 2, 3, 4, 5, 6]
+  val_tiles: [7]
+  test_tiles: [8]
+  num_workers: 4
+  pin_memory: true
+  prefetch_factor: 2
+  persistent_workers: true
+
+augmentation:
+  train:
+    random_crop: true
+    horizontal_flip: true
+    vertical_flip: true
+    random_rotate90: true
+    color_jitter: true
+    gaussian_noise: true
+    elastic_transform: true
+    coarse_dropout: true
+    normalize: true
+  val:
+    normalize: true
+
+model:
+  name: "segformer"
+  num_classes: 6
+  pretrained: true
+  in_channels: 3
+
+training:
+  epochs: 100
+  batch_size: 4
+  learning_rate: 6.0e-5
+  weight_decay: 1.0e-4
+  mixed_precision: true
+  gradient_accumulation_steps: 4
+  gradient_clip: 1.0
+  early_stopping_patience: 20
+  checkpoint_top_k: 3
+  resume_from: null
+
+loss:
+  ce_weight: 0.3
+  dice_weight: 0.3
+  focal_weight: 0.2
+  iou_weight: 0.2
+  class_weights: null
+  focal_gamma: 2.0
+  focal_alpha: 0.25
+  smooth: 1.0e-6
+  ignore_index: 255
+
+optimizer:
+  name: "adamw"
+  betas: [0.9, 0.999]
+  eps: 1.0e-8
+
+scheduler:
+  name: "cosine_warm_restarts"
+  T_0: 20
+  T_mult: 2
+  eta_min: 1.0e-7
+  warmup_epochs: 5
+
+inference:
+  sliding_window_size: 512
+  sliding_window_overlap: 0.5
+  tta_enabled: false
+  tta_flips: true
+  tta_rotations: true
+  batch_size: 1
+  confidence_threshold: 0.5
+
+evaluation:
+  save_predictions: true
+  save_attention_maps: false
+  save_confusion_matrix: true
+
+logging:
+  use_wandb: false
+  wandb_project: "satellite_segmentation"
+  log_every_n_steps: 10
+  save_visualizations: true
+  vis_every_n_epochs: 5

@@ -1,0 +1,24 @@
+2026-05-04 10:51:34 | INFO     | Experiment: segformer_b2
+2026-05-04 10:51:34 | INFO     | Config: configs/segformer_b2.yaml
+2026-05-04 10:51:34 | INFO     | Setting up data...
+2026-05-04 10:51:35 | INFO     | Train: 54 | Val: 9 | Test: 9
+2026-05-04 10:51:35 | INFO     | Class weights: [0.08276401460170746, 0.10407006740570068, 0.2720470428466797, 0.33777356147766113, 0.4213087856769562, 4.782036304473877]
+2026-05-04 10:51:35 | INFO     | Building model: segformer
+2026-05-04 10:51:38 | INFO     | Trainable parameters: 27,351,238
+2026-05-04 12:13:53 | INFO     | Done! Best metrics:
+2026-05-04 12:13:53 | INFO     |   val_miou: 0.5260
+2026-05-04 12:13:53 | INFO     |   val_dice: 0.6359
+2026-05-04 12:13:53 | INFO     |   val_pixel_acc: 0.8149
+2026-05-04 12:13:53 | INFO     |   iou_class_0: 0.8083
+2026-05-04 12:13:53 | INFO     |   dice_class_0: 0.8940
+2026-05-04 12:13:53 | INFO     |   iou_class_1: 0.8222
+2026-05-04 12:13:53 | INFO     |   dice_class_1: 0.9024
+2026-05-04 12:13:53 | INFO     |   iou_class_2: 0.5740
+2026-05-04 12:13:54 | INFO     |   dice_class_2: 0.7294
+2026-05-04 12:13:54 | INFO     |   iou_class_3: 0.4653
+2026-05-04 12:13:54 | INFO     |   dice_class_3: 0.6350
+2026-05-04 12:13:54 | INFO     |   iou_class_4: 0.4864
+2026-05-04 12:13:54 | INFO     |   dice_class_4: 0.6545
+2026-05-04 12:13:54 | INFO     |   iou_class_5: 0.0000
+2026-05-04 12:13:54 | INFO     |   dice_class_5: 0.0000
+2026-05-04 12:13:54 | INFO     |   val_loss: 0.5154

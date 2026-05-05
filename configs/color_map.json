@@ -1,0 +1,9 @@
+{
+  "[132, 41, 246]":  {"class_id": 0, "class_name": "Land",        "color_hex": "#8429F6"},
+  "[226, 169, 41]":  {"class_id": 1, "class_name": "Water",       "color_hex": "#E2A929"},
+  "[60, 16, 152]":   {"class_id": 2, "class_name": "Building",    "color_hex": "#3C1098"},
+  "[254, 221, 58]":  {"class_id": 3, "class_name": "Vegetation",  "color_hex": "#FEDD3A"},
+  "[110, 193, 228]": {"class_id": 4, "class_name": "Paved Road",  "color_hex": "#6EC1E4"},
+  "[155, 155, 155]": {"class_id": 5, "class_name": "Unlabeled",   "color_hex": "#9B9B9B"},
+  "[0, 0, 0]":       {"class_id": 255, "class_name": "Background","color_hex": "#000000"}
+}
