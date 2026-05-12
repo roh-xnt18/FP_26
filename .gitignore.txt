@@ -33,3 +33,6 @@ dist/
 # OS files
 .DS_Store
 Thumbs.db
+
+*.pth
+best_model.pth
