@@ -1,1 +1,35 @@
 "D:\PROJECT FINAL\outputs\checkpoints\best_model.pth"
+
+# Virtual Environment
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# VS Code
+.vscode/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Build files
+build/
+dist/
+
+# Logs
+*.log
+
+# Large ML/Data files
+*.pt
+*.pth
+*.h5
+*.pkl
+*.csv
+*.zip
+*.rar
+
+# OS files
+.DS_Store
+Thumbs.db
